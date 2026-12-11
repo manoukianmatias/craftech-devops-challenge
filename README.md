@@ -2,14 +2,13 @@
 
 ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 ## Introducción
 
 Este repositorio fue creado para la evaluación técnica de DevOps de Craftech.
 
-El objetivo es presentar las soluciones a las tres pruebas solicitadas,
+El objetivo es presentar soluciones a las tres pruebas solicitadas,
 priorizando la seguridad, escalabilidad, disponibilidad, mantenibilidad
 y eficiencia operativa.
 
@@ -45,7 +44,7 @@ optimización de costos.
 ### Uso de IA
 
 - **Herramienta:** ChatGPT.
-- **Prompts:** análisis de alternativas, costos, generación del diagrama y revisión documental.
+- **Prompts:** análisis de alternativas de arquitectura, costos, generación de template del diagrama y revisión ortográfica documental.
 - **Conceptos:** arquitectura distribuida, escalabilidad, disponibilidad y resiliencia.
 - **MCP:** no se utilizaron MCP externos.
 
