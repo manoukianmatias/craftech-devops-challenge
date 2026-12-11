@@ -29,8 +29,6 @@ optimización de costos.
 | Desafío adicional | [Ver análisis](./prueba-1/bonus-challenge.pdf) |
 | AWS Pricing Calculator | [Ver estimación](./prueba-1/aws-pricing-estimate.pdf) |
 
-![Network Architecture](./prueba-1/network-architecture-draw.svg)
-
 ### Principales características
 
 - Infraestructura Multi-AZ.
