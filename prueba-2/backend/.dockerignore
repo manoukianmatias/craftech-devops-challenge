@@ -1,0 +1,21 @@
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Git metadata
+.git/
+.gitignore
+
+# Environment files and credentials
+.env*
+
+# Local database files
+*.sqlite3
+
+# Original deployment configuration
+docker-compose.yml
