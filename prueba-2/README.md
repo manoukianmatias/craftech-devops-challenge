@@ -56,17 +56,24 @@ Se prioriza una infraestructura sencilla, reproducible y mantenible, preservando
 ### Configuración
 
 - Clonar el repositorio y posicionarse en el directorio `prueba-2/`.
-- Configurar las variables de entorno mediante el archivo `backend/.env.postgres`.
+- Configurar las variables de entorno mediante el archivo `backend/.env.postgres`. Si no existe, crearlo con la siguiente estructura:
+
+```dotenv
+DATABASE=postgres
+POSTGRES_USER=craftech
+POSTGRES_PASSWORD=REPLACE_WITH_PASSWORD
+POSTGRES_DB=craftech
+```
+
+Utilizar credenciales propias del entorno y no versionar secretos en Git.
 
 ### Construcción y ejecución
 
 ```bash
 # Validate Docker Compose configuration.
 docker compose --env-file backend/.env.postgres config --quiet
-
 # Build images and start services.
 docker compose --env-file backend/.env.postgres up -d --build
-
 # Verify service status.
 docker compose --env-file backend/.env.postgres ps
 ```
@@ -78,10 +85,8 @@ Acceder a la aplicación desde [http://localhost:3000](http://localhost:3000).
 ```bash
 # Check service logs.
 docker compose --env-file backend/.env.postgres logs -f
-
 # Stop and remove containers.
 docker compose --env-file backend/.env.postgres down
-
 # Start services again.
 docker compose --env-file backend/.env.postgres up -d
 ```
@@ -98,25 +103,26 @@ Los datos de PostgreSQL se conservan mediante un volumen persistente.
 
 Se propone desplegar la aplicación sobre Amazon EC2, utilizando Terraform como herramienta de Infrastructure as Code (IaC) para el aprovisionamiento y Docker Compose para la ejecución de los servicios.
 
-Esta alternativa permite reutilizar el deployment validado localmente, minimizando la complejidad inicial.
+Esta alternativa permite reutilizar el deployment validado localmente, minimizando la complejidad inicial. Por las características observadas, se considera como supuesto una aplicación de uso interno con acceso remoto desde Internet para usuarios autorizados; los requisitos de seguridad y la sensibilidad de los datos deberán confirmarse antes de su puesta en producción. Amazon Route 53 permite acceder a la aplicación mediante un dominio, sin depender de conocer la dirección IP de la instancia.
 
 ```text
-              Terraform (IaC)
+                  Usuario
                      │
-                     ▼
-            Infraestructura AWS
+          Route 53 (DNS — registro A)
                      │
-           ┌─────────┴─────────┐
-           │  Security Group  │
-           │     Amazon EC2    │
-           │     Amazon EBS    │
-           └─────────┬─────────┘
+                 Elastic IP
+                     │
+               Security Group
+                     │
+                 Amazon EC2
                      │
                Docker Compose
-                     │
-           ┌─────────┼─────────┐
-           │         │         │
-        Frontend  Backend  PostgreSQL
+               ├── Frontend (Nginx + React)
+               ├── Backend (Django)
+               └── PostgreSQL
+                        │
+                 Volumen sobre EBS
+    Terraform (IaC): aprovisionamiento y DNS
 ```
 
 ### Infraestructura propuesta
@@ -128,17 +134,21 @@ Esta alternativa permite reutilizar el deployment validado localmente, minimizan
 | Instancia EC2 | `t3.medium` — 2 vCPU, 4 GiB RAM |
 | Sistema operativo | Ubuntu Server 24.04 LTS |
 | Almacenamiento | 30 GiB EBS gp3 |
-| Red | Subred pública con conectividad a Internet |
+| Red | Subred pública con ruta hacia Internet Gateway |
+| IP pública | Elastic IP asociada a EC2 |
+| DNS | Route 53 — registro A asociado a la Elastic IP |
 | Security Group | Puertos 22 y 3000 restringidos a IP autorizadas |
-| Inicialización | EC2 User Data |
+| Inicialización | EC2 User Data para instalar Docker, Compose y Git |
 | Persistencia | Volumen Docker respaldado por EBS |
 
-El dimensionamiento es una estimación inicial y se debe ajustar según las métricas reales de consumo.
+El dimensionamiento es una estimación inicial y se debe ajustar según las métricas reales de consumo. Para utilizar Route 53 se requiere un dominio propio y una zona pública correctamente delegada.
 
 ### Procedimiento de despliegue
 
-1. Definir mediante Terraform los recursos de infraestructura detallados anteriormente, incluyendo la configuración de User Data para instalar Docker, Docker Compose y Git.
+1. Definir mediante Terraform los recursos detallados anteriormente, incluyendo la Elastic IP, el registro DNS y la configuración de User Data.
+
 2. Configurar un perfil autorizado de AWS para el aprovisionamiento.
+
 3. Una vez elaborados los archivos Terraform, ejecutar:
 
 ```bash
@@ -149,8 +159,10 @@ terraform plan
 terraform apply
 ```
 
-4. Conectarse a la instancia EC2 mediante SSH y verificar la correcta inicialización de las herramientas.
+4. Conectarse a EC2 mediante SSH y verificar la finalización de User Data.
+
 5. Clonar el repositorio, posicionarse en `prueba-2/` y configurar las variables de entorno.
+
 6. Construir y ejecutar los servicios:
 
 ```bash
@@ -159,9 +171,9 @@ docker compose --env-file backend/.env.postgres up -d --build
 docker compose --env-file backend/.env.postgres ps
 ```
 
-7. Acceder a `http://<EC2_PUBLIC_IP>:3000` y validar el funcionamiento de la aplicación.
+7. Verificar la resolución DNS y acceder a `http://app.dominio.com:3000`, utilizando el dominio configurado en Route 53. Validar el registro, la autenticación y la persistencia de datos.
 
-Los puertos del backend y PostgreSQL permanecen sin exposición pública.
+Los puertos del backend y PostgreSQL permanecen sin exposición pública. El acceso HTTP por el puerto 3000 se limita a una demostración controlada, con IP autorizadas y credenciales y datos de prueba. Para un uso interno real con acceso desde Internet se requiere HTTPS, autenticación y autorización de usuarios, y revisar el registro público de cuentas. Si las IP de los usuarios son variables, se deberá evaluar acceso mediante VPN o un mecanismo de acceso basado en identidad. Route 53 resuelve nombres DNS, pero no gestiona puertos ni terminación TLS.
 
 Para eliminar la infraestructura de demostración, previa revisión y respaldo de los datos necesarios:
 
@@ -175,24 +187,44 @@ La solución inicial presenta limitaciones de disponibilidad, escalabilidad y ad
 
 Como evolución productiva, se propone adoptar servicios administrados de AWS, siguiendo los criterios establecidos en la [Prueba 1](../prueba-1/README.md).
 
+```text
+                  Usuario
+                     │
+           Route 53 (A — Alias)
+                     │
+            ALB + HTTPS (ACM) ← AWS WAF
+                     │
+          ECS Fargate (Multi-AZ)
+          ├── Frontend (Nginx + React)
+          └── Backend (Django)
+                     │
+           Amazon RDS Multi-AZ
+```
+
 | Solución inicial | Evolución propuesta |
 |---|---|
 | EC2 + Docker Compose | Amazon ECS Fargate |
 | PostgreSQL en contenedor | Amazon RDS Multi-AZ |
 | Construcción local de imágenes | Amazon ECR |
-| Acceso directo a EC2 | Application Load Balancer + HTTPS |
+| Elastic IP y acceso directo a EC2 | Application Load Balancer |
+| Route 53 — registro A | Route 53 — registro A Alias hacia ALB |
+| Acceso HTTP | HTTPS mediante ALB y AWS Certificate Manager (ACM) |
+| Security Group con IP autorizadas | Security Groups + AWS WAF asociado al ALB |
 | Variables de entorno locales | AWS Secrets Manager |
 | Logs de Docker | Amazon CloudWatch |
 | Escalabilidad manual | ECS Service Auto Scaling |
 | Red interna Docker | VPC, Security Groups y ECS Service Connect |
+| Terraform | Terraform + Terragrunt (según complejidad) |
 
-Esta evolución permitiría mejorar la disponibilidad mediante redundancia Multi-AZ, reducir la administración de infraestructura y escalar los componentes de manera independiente.
+Route 53 apuntaría al ALB y no directamente a las IP de las tareas Fargate, que pueden cambiar durante el escalado o la recreación de contenedores. El ALB terminaría HTTPS mediante ACM y distribuiría las solicitudes hacia las tareas del frontend. Nginx mantendría el reverse proxy hacia Django, adaptando la resolución interna mediante ECS Service Connect.
 
-La adopción de esta arquitectura dependerá de los requerimientos de disponibilidad, demanda y presupuesto.
+Para el acceso desde Internet se propone asociar AWS WAF al ALB, utilizando reglas administradas para mitigar amenazas como SQL Injection y XSS, junto con reglas de rate limiting para limitar abusos. WAF complementa la autenticación, autorización y seguridad de la aplicación; no las reemplaza. No se incorpora a la demostración inicial porque no puede asociarse directamente a EC2 o a su Elastic IP. Su configuración deberá ajustarse al tráfico esperado y a los requerimientos de seguridad.
+
+Esta evolución permitiría mejorar la disponibilidad mediante redundancia Multi-AZ, reducir la administración de infraestructura y escalar los componentes de manera independiente. Su adopción dependerá de los requerimientos de disponibilidad, demanda y presupuesto.
+
+Ante una evolución hacia múltiples ambientes, cuentas de AWS o componentes independientes, se podría incorporar Terragrunt para reutilizar módulos Terraform, centralizar configuraciones y gestionar dependencias, reduciendo la duplicación bajo el principio DRY (Don't Repeat Yourself).
 
 > El deployment en AWS y el uso de Terraform corresponden a una propuesta de implementación. No se incluyen archivos IaC ni se aprovisionaron recursos efectivos en AWS. La aplicación fue desplegada y validada funcionalmente en un entorno local.
-
-> Ante una evolución hacia múltiples ambientes, cuentas de AWS o componentes de infraestructura independientes, se podría incorporar Terragrunt para facilitar la reutilización de módulos Terraform, centralizar configuraciones y gestionar dependencias entre componentes, reduciendo la duplicación de código bajo el principio DRY (Don't Repeat Yourself).
 
 ---
 
@@ -221,11 +253,15 @@ A partir de este análisis, se seleccionaron imágenes oficiales de Docker, vali
 | Volumen persistente | Conservar los datos de PostgreSQL. |
 | Migraciones existentes | Inicializar el esquema sin generar nuevas migraciones. |
 | Terraform (propuesto) | Automatizar y versionar el aprovisionamiento de infraestructura en AWS. |
-| Terragrunt para facilitar la reutilización de módulos Terraform. |
+| Route 53 y Elastic IP (propuestos) | Proporcionar acceso mediante un dominio y mantener una dirección pública estable para EC2. |
+| AWS WAF (evolución propuesta) | Mitigar amenazas HTTP de capa 7 y abuso de solicitudes en el acceso desde Internet. |
+| Terragrunt (evolución propuesta) | Reutilizar módulos y gestionar configuraciones y dependencias en múltiples ambientes. |
 
 ### Estrategia de deployment
 
 Se eligió Docker Compose por su simplicidad y capacidad de gestionar múltiples servicios mediante un único archivo declarativo.
+
+No se utilizó Supervisor, dado que cada contenedor dispone de su propio proceso principal y Docker administra su ciclo de vida de manera independiente.
 
 Las migraciones existentes y el inicio de Django se gestionan desde Docker Compose, evitando scripts adicionales y operaciones destructivas presentes en el entrypoint original.
 
@@ -267,6 +303,7 @@ Esta decisión permite:
 | Configuración de seguridad permisiva | Revisar `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS`. |
 | Persistencia local | Implementar backups y mecanismos de recuperación. |
 | Acceso HTTP | Incorporar HTTPS para entornos productivos. |
+| Exposición externa de una aplicación de uso interno (supuesto) | Restringir el acceso a usuarios autorizados, revisar el registro de cuentas e incorporar WAF al ALB en la evolución productiva. |
 
 Se decidió no refactorizar la aplicación ni actualizar sus dependencias, manteniendo el alcance del desafío centrado en infraestructura y deployment.
 
