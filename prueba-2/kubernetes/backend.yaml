@@ -1,0 +1,72 @@
+# Deploy the Django backend.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: craftech
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: craftech-backend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+
+          # Load non-sensitive application configuration.
+          envFrom:
+            - configMapRef:
+                name: craftech-config
+
+          # Map database credentials from the Kubernetes Secret.
+          env:
+            - name: SQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: craftech-secret
+                  key: POSTGRES_USER
+            - name: SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: craftech-secret
+                  key: POSTGRES_PASSWORD
+
+          # Apply database migrations before starting Django.
+          command:
+            - sh
+            - -c
+            - |
+              python manage.py migrate --noinput &&
+              exec python manage.py runserver 0.0.0.0:8000
+
+          # Check backend availability.
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+
+---
+# Expose the backend through an internal Kubernetes Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: craftech
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP

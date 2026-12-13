@@ -5,7 +5,8 @@
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Status](https://img.shields.io/badge/Status-In_Progress-orange?style=for-the-badge)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=for-the-badge)
 
 ## Objetivo
 
@@ -16,7 +17,7 @@ Se prioriza una infraestructura sencilla, reproducible y mantenible, preservando
 ## Arquitectura
 
 ```text
-              Usuario
+              Usuarios
                  │
            localhost:3000
                  │
@@ -311,15 +312,11 @@ Se decidió no refactorizar la aplicación ni actualizar sus dependencias, mante
 
 ## Desafío adicional — Kubernetes
 
-🚧 **En construcción.**
+✅ **Implementado y validado.**
 
-Deployment sobre un cluster local utilizando Kind, contemplando Deployments, Services, Ingress, persistencia y gestión de configuración y secretos.
+Deployment local mediante Kind, reutilizando las imágenes Docker existentes e incorporando Deployments, Services, Ingress, ConfigMap, Secret y almacenamiento persistente. El despliegue se automatiza mediante `deploy.sh`, sin Helm ni autoscaling.
 
-## Continuous Integration
-
-🚧 **Pendiente de implementación.**
-
-Workflow básico de GitHub Actions para validar la construcción de imágenes y la configuración de Docker Compose.
+**[Ver documentación de Kubernetes: arquitectura, requisitos, ejecución y decisiones técnicas →](kubernetes/README.md)**
 
 ---
 
@@ -333,15 +330,16 @@ Workflow básico de GitHub Actions para validar la construcción de imágenes y 
 | [Backend Dockerignore](backend/.dockerignore) | Exclusiones del backend. |
 | [Frontend Dockerignore](frontend/.dockerignore) | Exclusiones del frontend. |
 | [Docker Compose](docker-compose.yml) | Orquestación de servicios. |
+| [Kubernetes](kubernetes/README.md) | Manifests y automatización del cluster local. |
 
 ## Uso de IA
 
 - **Herramienta:** ChatGPT.
-- **Prompts:** análisis de dependencias, selección de imágenes, Dockerfiles, Nginx, Docker Compose, troubleshooting y alternativas de deployment.
-- **Conceptos:** contenerización, networking, persistencia, orquestación e Infrastructure as Code.
+- **Prompts:** análisis de dependencias, selección de imágenes, Dockerfiles, Nginx, Docker Compose, troubleshooting, alternativas de deployment, manifests de Kubernetes y automatización con Bash script.
+- **Conceptos:** contenerización, networking, persistencia, orquestación, Kubernetes, Ingress, configuración, secretos e Infrastructure as Code.
 - **MCP:** no se utilizaron MCP externos.
 
-La IA fue utilizada como herramienta de asistencia técnica, análisis y documentación. Las configuraciones implementadas fueron revisadas, ejecutadas y validadas en un entorno local.
+La IA fue utilizada como herramienta de asistencia técnica, análisis y documentación, como así también velocidad de desarrollo. Las configuraciones implementadas fueron revisadas, ejecutadas y validadas en un entorno local.
 
 ---
 

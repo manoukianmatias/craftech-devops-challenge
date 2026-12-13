@@ -1,0 +1,12 @@
+# Define non-sensitive application configuration.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: craftech-config
+  namespace: craftech
+data:
+  POSTGRES_DB: "craftech"
+  SQL_ENGINE: "django.db.backends.postgresql"
+  SQL_DATABASE: "craftech"
+  SQL_HOST: "db"
+  SQL_PORT: "5432"

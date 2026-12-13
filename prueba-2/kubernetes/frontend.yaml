@@ -1,0 +1,47 @@
+# Deploy the React frontend served by Nginx.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: craftech
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: craftech-frontend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+
+          # Check frontend availability.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+
+---
+# Expose the frontend through an internal Kubernetes Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: craftech
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
