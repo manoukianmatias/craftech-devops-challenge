@@ -13,9 +13,9 @@ Repositorio correspondiente a la evaluación técnica de DevOps de Craftech, ori
 
 | Prueba | Descripción | Estado |
 |---|---|---|
-| [Prueba 1](./prueba-1/) | AWS Network Architecture | 🟢 Completada |
-| [Prueba 2](./prueba-2/) | Deployment Django + React.js | 🟡 En desarrollo |
-| [Prueba 3](./prueba-3/) | Pendiente de implementación | ⚪ Pendiente |
+| [Prueba 1](./prueba-1/) | AWS Network Architecture + Cost Analysis | 🟢 Completada |
+| [Prueba 2](./prueba-2/) | Deployment Django + React.js — Docker & Kubernetes | 🟢 Completada |
+| [Prueba 3](./prueba-3/) | CI/CD — GitHub Actions | ⚪ Pendiente |
 
 Cada directorio contiene su implementación, documentación y decisiones técnicas.
 
