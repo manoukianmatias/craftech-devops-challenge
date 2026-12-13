@@ -1,0 +1,65 @@
+services:
+
+  db:
+    image: postgres:12.0-alpine
+
+    env_file:
+      - ./backend/.env.postgres
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    # Check if PostgreSQL is ready to accept connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    image: craftech-backend:local
+
+    # Database connection settings.
+    environment:
+      SQL_ENGINE: django.db.backends.postgresql
+      SQL_DATABASE: ${POSTGRES_DB}
+      SQL_USER: ${POSTGRES_USER}
+      SQL_PASSWORD: ${POSTGRES_PASSWORD}
+      SQL_HOST: db
+      SQL_PORT: "5432"
+
+    # Wait until PostgreSQL is ready.
+    depends_on:
+      db:
+        condition: service_healthy
+
+    # Apply existing migrations before starting Django.
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             exec python manage.py runserver 0.0.0.0:8000"
+
+    # Check if Django is listening on port 8000.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+    image: craftech-frontend:local
+
+    ports:
+      - "3000:80"
+
+    # Wait until the backend is ready.
+    depends_on:
+      backend:
+        condition: service_healthy
+
+# Persistent PostgreSQL storage.
+volumes:
+  postgres_data:

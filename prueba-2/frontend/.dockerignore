@@ -1,0 +1,21 @@
+#DOC EN REVISION
+
+# Local dependencies
+node_modules/
+
+# Generated build files
+build/
+dist/
+
+# Git metadata
+.git/
+.gitignore
+
+# Environment files
+.env*
+
+# Logs
+*.log
+
+# Documentation
+README.md
