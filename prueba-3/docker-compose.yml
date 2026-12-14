@@ -1,0 +1,19 @@
+services:
+  nginx:
+    # Use the image version provided by the deployment pipeline.
+    image: ${IMAGE_REF:?IMAGE_REF is required}
+
+    # Configure the published port for each environment.
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:?APP_PORT is required}:80"
+
+    # Restart the container after unexpected failures.
+    restart: unless-stopped
+
+    # Verify HTTP service availability.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

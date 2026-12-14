@@ -1,0 +1,84 @@
+name: Prueba 3 - Nginx CI/CD
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'prueba-3/index.html'
+      - 'prueba-3/Dockerfile'
+      - 'prueba-3/.dockerignore'
+      - 'prueba-3/docker-compose.yml'
+      - '.github/workflows/prueba-3-cicd.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: prueba-3
+
+    env:
+      IMAGE_REF: craftech-nginx:${{ github.sha }}
+      APP_PORT: 8081
+      COMPOSE_PROJECT_NAME: craftech-nginx
+
+    steps:
+      # Download repository source code.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Verify Docker availability.
+      - name: Verify Docker environment
+        run: |
+          docker version
+          docker compose version
+
+      # Start the initial version of the service.
+      - name: Deploy baseline service
+        run: |
+          IMAGE_REF=nginx:stable-alpine docker compose up -d --wait
+
+      # Build the new version using the current commit SHA.
+      - name: Build Docker image
+        run: |
+          docker build -t "$IMAGE_REF" .
+
+      # Update the running service with the new image.
+      - name: Update Nginx service
+        run: |
+          docker compose up -d --wait --no-build
+
+      # Verify HTTP availability and deployed content.
+      - name: Validate deployment
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:${APP_PORT}/ \
+            -o /tmp/deployed-index.html
+
+          diff index.html /tmp/deployed-index.html
+
+          CONTAINER_ID=$(docker compose ps -q nginx)
+
+          test "$(docker inspect --format '{{.Config.Image}}' "$CONTAINER_ID")" = "$IMAGE_REF"
+
+          docker compose ps
+
+          echo "Deployment successfully validated."
+
+      # Display diagnostic information if deployment fails.
+      - name: Collect logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      # Clean up temporary resources.
+      - name: Cleanup
+        if: always()
+        run: docker compose down
