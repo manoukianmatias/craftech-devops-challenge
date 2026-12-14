@@ -291,6 +291,18 @@ Esta decisión permite:
 - [x] Comunicación entre frontend, backend y base de datos.
 - [x] Registro e inicio de sesión.
 - [x] Persistencia de usuarios tras recrear los contenedores.
+- [x] Clonación limpia y ejecución de Docker Compose en un entorno independiente (Docker-in-Docker sobre Alpine Linux).
+- [x] Creación y recreación del cluster Kind mediante `deploy.sh`, validando Pods, PVC, Ingress, registro y autenticación.
+
+### Troubleshooting
+
+| Hallazgo durante las pruebas | Solución aplicada |
+|---|---|
+| Compatibilidad de las dependencias originales de Django | Selección de Python 3.10 Slim. |
+| URL fija de la API y `flush` en el entrypoint original | Reverse proxy con Nginx y ejecución de migraciones sin eliminar datos. |
+| Error de importación de imágenes en Kind con Docker 29 | Exportación de imágenes mediante `docker save --platform linux/amd64` e importación del archivo TAR. |
+| Incompatibilidad de `mktemp --suffix` con BusyBox | Uso de `mktemp` sin parámetros, validado recreando el cluster desde cero. |
+| HTTP 404 transitorio durante la inicialización del Ingress | Reintentos HTTP y verificación posterior de respuesta 200. |
 
 ## Hallazgos y recomendaciones
 
