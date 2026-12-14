@@ -48,7 +48,7 @@ docker pull --platform linux/amd64 postgres:12.0-alpine
 # Import images into Kind using a platform-specific archive.
 echo "[4/8] Loading images into Kind..."
 
-IMAGE_ARCHIVE="$(mktemp --suffix=.tar)"
+IMAGE_ARCHIVE="$(mktemp)"
 
 trap 'rm -f "$IMAGE_ARCHIVE"' EXIT
 

@@ -1,5 +1,3 @@
-#EN DESARROLLO.
-
 # Prueba 3 — CI/CD con Nginx
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
@@ -24,7 +22,6 @@ prueba-3/
 ├── .dockerignore
 ├── index.html
 ├── docker-compose.yml
-├── cicd-architecture.drawio
 ├── cicd-architecture.svg
 └── README.md
 
@@ -104,6 +101,14 @@ El puerto 8081 debe estar libre; si ya está ocupado por otro proyecto, seleccio
 
 Para replicar la automatización, clonar o hacer fork del repositorio, habilitar Actions si fuera necesario, modificar únicamente `prueba-3/index.html`, hacer commit y push a una rama propia y consultar la pestaña **Actions**, workflow **Prueba 3 - Nginx CI/CD**. No se requiere configuración adicional de infraestructura.
 
+### Validaciones y troubleshooting
+
+- [x] Ejecuciones exitosas en GitHub Actions, incluyendo un cambio exclusivo en `index.html` para validar el trigger automático.
+- [x] Replicación del pipeline desde una clonación limpia en Docker-in-Docker, verificando actualización del servicio, healthcheck, tag SHA y coincidencia del HTML mediante `diff`.
+- [x] Prueba local de servicios independientes para Staging y Production.
+
+Se incorporaron healthchecks, validaciones HTTP y de contenido, recopilación de logs ante fallos y limpieza del entorno. Se corrigieron referencias a archivos inexistentes en la documentación.
+
 ### Justificación y limitaciones
 
 - **GitHub Actions:** integración con el repositorio, disparadores por ruta y trazabilidad por commit, sin administrar servidores de CI.
@@ -119,8 +124,6 @@ El deployment es una **demostración efímera**: se actualiza un servicio en eje
 **Diseño no aprovisionado ni probado en AWS.**
 
 ![Arquitectura propuesta de CI/CD en AWS](cicd-architecture.svg)
-
-[Diagrama editable (draw.io)](cicd-architecture.drawio).
 
 ### 2.1. Ambientes diferenciados
 
