@@ -3,9 +3,7 @@
 # Prueba 3 — CI/CD con Nginx
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-
 ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
-
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 ## Objetivo y alcance
@@ -59,22 +57,6 @@ El job se ejecuta sobre `ubuntu-24.04`. Las etapas del workflow son:
 | Collect logs on failure | Recopila información de diagnóstico ante errores. |
 | Cleanup | Elimina los contenedores y la red temporales, incluso si falla un paso anterior. |
 
-### Validación del pipeline
-
-Se realizaron dos ejecuciones exitosas en GitHub Actions. La segunda se disparó automáticamente al modificar únicamente `index.html`, sin modificar el workflow.
-
-| Validación | Primera ejecución | Segunda ejecución |
-|---|---|---|
-| Commit SHA (abreviado) | `4ba79df` | `07d77b5` |
-| Trigger | Push inicial | Modificación de `index.html` |
-| Image ID (abreviado) | `sha256:9d147f8...` | `sha256:a2e41fa...` |
-| Build de imagen | Exitoso | Exitoso |
-| Actualización del servicio | Exitosa | Exitosa |
-| Healthcheck | Healthy | Healthy |
-| Validación HTTP y contenido | Exitosa | Exitosa |
-| Resultado | Success | Success |
-
-En ambos casos, los logs registraron la recreación del contenedor (`Recreated`) y el mensaje `Deployment successfully validated.`. También se validó localmente la ejecución simultánea de dos proyectos Compose independientes, en los puertos 8081 y 8082.
 
 ### Replicar el entorno local
 
