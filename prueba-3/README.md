@@ -1,7 +1,11 @@
+#EN DESARROLLO.
+
 # Prueba 3 — CI/CD con Nginx
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
 ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
+
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 ## Objetivo y alcance
@@ -15,6 +19,7 @@ La solución base utiliza GitHub Actions y Docker Compose sobre un runner admini
 ### Estructura
 
 ```text
+
 .github/workflows/prueba-3-cicd.yml
 prueba-3/
 ├── Dockerfile
@@ -24,6 +29,7 @@ prueba-3/
 ├── cicd-architecture.drawio
 ├── cicd-architecture.svg
 └── README.md
+
 ```
 
 ### Dockerización
@@ -40,51 +46,95 @@ El workflow se dispara ante pushes a cualquier rama que modifiquen `prueba-3/ind
 
 El job tiene un timeout de 10 minutos y permisos `contents: read`. No requiere secretos, credenciales AWS ni un runner propio.
 
+El job se ejecuta sobre `ubuntu-24.04`. Las etapas del workflow son:
+
+| Etapa | Descripción |
+|---|---|
+| Checkout repository | Descarga el código fuente del repositorio. |
+| Verify Docker environment | Verifica la disponibilidad de Docker y Docker Compose. |
+| Deploy baseline service | Despliega una instancia inicial de Nginx. |
+| Build Docker image | Construye la nueva imagen y la identifica con el SHA completo del commit. |
+| Update Nginx service | Recrea el contenedor del servicio existente mediante Docker Compose y espera su estado saludable. |
+| Validate deployment | Comprueba la respuesta HTTP, la coincidencia exacta del HTML y la referencia de la imagen ejecutada. |
+| Collect logs on failure | Recopila información de diagnóstico ante errores. |
+| Cleanup | Elimina los contenedores y la red temporales, incluso si falla un paso anterior. |
+
+### Validación del pipeline
+
+Se realizaron dos ejecuciones exitosas en GitHub Actions. La segunda se disparó automáticamente al modificar únicamente `index.html`, sin modificar el workflow.
+
+| Validación | Primera ejecución | Segunda ejecución |
+|---|---|---|
+| Commit SHA (abreviado) | `4ba79df` | `07d77b5` |
+| Trigger | Push inicial | Modificación de `index.html` |
+| Image ID (abreviado) | `sha256:9d147f8...` | `sha256:a2e41fa...` |
+| Build de imagen | Exitoso | Exitoso |
+| Actualización del servicio | Exitosa | Exitosa |
+| Healthcheck | Healthy | Healthy |
+| Validación HTTP y contenido | Exitosa | Exitosa |
+| Resultado | Success | Success |
+
+En ambos casos, los logs registraron la recreación del contenedor (`Recreated`) y el mensaje `Deployment successfully validated.`. También se validó localmente la ejecución simultánea de dos proyectos Compose independientes, en los puertos 8081 y 8082.
+
 ### Replicar el entorno local
 
 Requisitos: Git, Docker Engine operativo, Docker Compose v2 con soporte para `--wait` y curl. Ejecutar desde la raíz del repositorio clonado:
 
 ```bash
+
 cd prueba-3
+
 export APP_PORT=8081
+
 export COMPOSE_PROJECT_NAME=craftech-nginx-demo
+
 export IMAGE_REF="craftech-nginx:$(git rev-parse HEAD)"
 
 # Desplegar la versión inicial.
+
 IMAGE_REF=nginx:stable-alpine docker compose up -d --wait
 
 # Construir y actualizar el mismo servicio.
+
 docker build -t "$IMAGE_REF" .
+
 docker compose up -d --wait --no-build
 
 # Validar contenido y referencia de imagen.
-curl --fail --silent --show-error http://127.0.0.1:8081/ -o /tmp/craftech-index.html
+
+curl --fail --silent --show-error "http://127.0.0.1:${APP_PORT}/" -o /tmp/craftech-index.html
+
 diff index.html /tmp/craftech-index.html
+
 CONTAINER_ID=$(docker compose ps -q nginx)
+
 test "$(docker inspect --format '{{.Config.Image}}' "$CONTAINER_ID")" = "$IMAGE_REF"
+
 docker compose ps
 
 # Eliminar el entorno de demostración.
+
 docker compose down
+
 ```
 
-El puerto 8081 debe estar libre; si ya está ocupado por otro proyecto, seleccionar otro puerto en `APP_PORT` y ajustar la URL de validación. El acceso está limitado a localhost por defecto.
+El puerto 8081 debe estar libre; si ya está ocupado por otro proyecto, seleccionar otro puerto en `APP_PORT`; la URL de validación utiliza esa misma variable. El acceso está limitado a localhost por defecto.
 
 Para replicar la automatización, clonar o hacer fork del repositorio, habilitar Actions si fuera necesario, modificar únicamente `prueba-3/index.html`, hacer commit y push a una rama propia y consultar la pestaña **Actions**, workflow **Prueba 3 - Nginx CI/CD**. No se requiere configuración adicional de infraestructura.
 
 ### Justificación y limitaciones
 
 - **GitHub Actions:** integración con el repositorio, disparadores por ruta y trazabilidad por commit, sin administrar servidores de CI.
-- **Docker:** artefacto autocontenido, reproducible a partir del código y versionado por commit.
+- **Docker:** artefacto autocontenido y versionado por commit.
 - **Docker Compose:** permite actualizar el servicio declarativamente, validar su salud y replicar el flujo sin la complejidad de un orquestador distribuido.
 
-El deployment es una **demostración efímera**: se actualiza un servicio en ejecución dentro de cada runner, pero no se conserva el estado ni la imagen entre jobs. No se actualiza un servidor persistente de una ejecución a otra ni se ofrece una URL pública permanente. Si se requiere ese alcance, se debe implementar un destino de despliegue persistente como el propuesto a continuación. El tag SHA identifica el commit; una reejecución del mismo commit puede volver a generar ese tag local.
+El deployment es una **demostración efímera**: se actualiza un servicio en ejecución dentro de cada runner, pero no se conserva el estado ni la imagen entre jobs. No se actualiza un servidor persistente de una ejecución a otra ni se ofrece una URL pública permanente. Si se requiere ese alcance, se debe implementar un destino de despliegue persistente como el propuesto a continuación. El tag SHA identifica el commit; una reejecución del mismo commit puede volver a generar ese tag local. La imagen base `nginx:stable-alpine` es un tag mutable, por lo que no se garantiza una reconstrucción idéntica en el tiempo.
 
 ---
 
 ## 2. Desafío adicional — Propuesta técnica AWS
 
-**Diseño no aprovisionado ni probado en AWS.** 
+**Diseño no aprovisionado ni probado en AWS.**
 
 ![Arquitectura propuesta de CI/CD en AWS](cicd-architecture.svg)
 
@@ -119,7 +169,7 @@ El rol CI publica en el repositorio ECR autorizado; los roles CD registran revis
 Para materializar el diseño se crearían:
 
 1. Un repositorio ECR privado, con tags inmutables y retención de versiones.
-2. Un cluster ECS Fargate y dos servicios con Task Definitions independientes (puerto 80, healthcheck HTTP, logs CloudWatch). 
+2. Un cluster ECS Fargate y dos servicios con Task Definitions independientes (puerto 80, healthcheck HTTP, logs CloudWatch).
 3. Una VPC con conectividad de salida para ECR y CloudWatch mediante NAT o endpoints correspondientes. Para acceso HTTP persistente, un ALB público con dos target groups independientes y reglas por hostname, tareas privadas y security groups restringidos al ALB. Para una prueba interna puede utilizarse acceso privado en lugar de ALB público.
 4. El proveedor OIDC, roles IAM y variables de configuración del workflow.
 5. Jobs de build, publicación, actualización de Staging y promoción a Production. Cada deployment registra una revisión con el digest elegido, actualiza el ECS Service, espera estabilidad y comprueba el endpoint y la versión esperada antes de registrar éxito.
@@ -136,7 +186,7 @@ Si el error se detecta después de finalizar el deployment (por ejemplo, una reg
 
 ECR desacopla build y ejecución, conserva versiones y facilita la promoción. Fargate permite ejecutar contenedores persistentes sin administrar instancias EC2 ni desplegar Kubernetes para una aplicación estática. El diseño incorpora costos de ejecución, almacenamiento, logs y eventualmente red/ALB.
 
-Como mejoras futuras: infraestructura como código (terra), escaneo de vulnerabilidades, fijación de imágenes base y acciones por digest/SHA, alarmas CloudWatch, protección de releases y aislamiento de ambientes mediante cuentas AWS independientes si el contexto y presupuesto lo contempla.
+Como mejoras futuras: infraestructura como código (Terraform), escaneo de vulnerabilidades, fijación de imágenes base y acciones por digest/SHA, alarmas CloudWatch, protección de releases y aislamiento de ambientes mediante cuentas AWS independientes si el contexto y el presupuesto lo permiten.
 
 ### Referencias técnicas
 
