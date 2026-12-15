@@ -42,7 +42,7 @@ Usé **ChatGPT y Codex (OpenAI)** para comparar alternativas, preparar configura
 
 | Prueba | Qué consulté | Conceptos aplicados |
 |---|---|---|
-| Arquitectura en AWS | Revisar los parámetros de AWS Pricing Calculator, comparar costos y preparar una plantilla para el diagrama. |
+| Arquitectura en AWS | Revisar los parámetros de AWS Pricing Calculator, comparar costos y preparar una plantilla para el diagrama. | Alta disponibilidad y costos. |
 | Django y React | Revisar las imágenes base, configurar Nginx, preparar los manifiestos y resolver errores de importación de imágenes en Kind. | Compilación en varias etapas, proxy inverso, persistencia y orquestación. |
 | CI/CD con Nginx | Revisar los disparadores y las validaciones del workflow. Comparar estrategias de promoción y rollback en AWS. | Versionado por SHA, promoción por digest y autenticación mediante OIDC en el diseño para AWS. |
 
