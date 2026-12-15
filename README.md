@@ -10,9 +10,9 @@ Cada prueba tiene su propio **README** con el detalle de la solución y las deci
 
 | Prueba | Consigna principal | Desafío adicional |
 |---|---|---|
-| [1. Arquitectura en AWS](./prueba-1/README.md) | [Diagrama de red](./prueba-1/network-architecture-draw.svg) y [justificación del diseño](./prueba-1/network-architecture-description.pdf) para una aplicación de alta disponibilidad. | [Estimación mensual](./prueba-1/aws-pricing-estimate.pdf) y [análisis de escenarios de costo y tráfico](./prueba-1/bonus-challenge.pdf). |
-| [2. Django y React](./prueba-2/README.md) | [Despliegue local con Docker Compose](./prueba-2/README.md#1-ejecución-local) y [propuesta para EC2](./prueba-2/README.md#2-deployment-en-aws). | [Despliegue automatizado en Kubernetes local](./prueba-2/kubernetes/) con Kind. |
-| [3. CI/CD con Nginx](./prueba-3/README.md) | [Pipeline de GitHub Actions](./.github/workflows/prueba-3-cicd.yml) que actualiza Nginx con Docker Compose ante cambios en `index.html`. | [Diseño para staging y producción](./prueba-3/cicd-architecture.svg) con Amazon ECR, ECS Fargate y [estrategia de rollback](./prueba-3/README.md#25-rollback). |
+| [Prueba&nbsp;1](./prueba-1/README.md) | [Diagrama de red en AWS](./prueba-1/network-architecture-draw.svg) · [Justificación](./prueba-1/network-architecture-description.pdf) | [Costos](./prueba-1/aws-pricing-estimate.pdf) · [Escenarios alternativos](./prueba-1/bonus-challenge.pdf) |
+| [Prueba&nbsp;2](./prueba-2/README.md) | [Django y React con Docker Compose](./prueba-2/README.md#1-ejecución-local) · [Plan para EC2](./prueba-2/README.md#2-deployment-en-aws) | [Kubernetes local con Kind](./prueba-2/kubernetes/) |
+| [Prueba&nbsp;3](./prueba-3/README.md) | [CI/CD de Nginx con GitHub Actions](./.github/workflows/prueba-3-cicd.yml) | [Diseño multiambiente](./prueba-3/cicd-architecture.svg) · [Rollback](./prueba-3/README.md#25-rollback) |
 
 ## 🔎 Decisiones y validaciones
 
