@@ -100,7 +100,7 @@ Los datos de PostgreSQL se conservan mediante un volumen persistente.
 
 ## 2. Deployment en AWS
 
-### Propuesta de implementación en cloud AWS
+### Propuesta de implementación en AWS
 
 Se propone desplegar la aplicación sobre Amazon EC2, utilizando Terraform como herramienta de Infrastructure as Code (IaC) para el aprovisionamiento y Docker Compose para la ejecución de los servicios.
 
@@ -347,11 +347,11 @@ Deployment local mediante Kind, reutilizando las imágenes Docker existentes e i
 ## Uso de IA
 
 - **Herramienta:** ChatGPT.
-- **Prompts:** análisis de dependencias, selección de imágenes, Dockerfiles, Nginx, Docker Compose, troubleshooting, alternativas de deployment, manifests de Kubernetes y automatización con Bash script.
+- **Prompts:** análisis de dependencias, selección de imágenes, Dockerfiles, Nginx, Docker Compose, troubleshooting, alternativas de deployment, manifests de Kubernetes y automatización mediante scripts de Bash.
 - **Conceptos:** contenerización, networking, persistencia, orquestación, Kubernetes, Ingress, configuración, secretos e Infrastructure as Code.
 - **MCP:** no se utilizaron MCP externos.
 
-La IA fue utilizada como herramienta de asistencia técnica, análisis y documentación, como así también velocidad de desarrollo. Las configuraciones implementadas fueron revisadas, ejecutadas y validadas en un entorno local.
+La IA fue utilizada como herramienta de asistencia técnica, análisis y documentación, así como para agilizar el desarrollo. Las configuraciones implementadas fueron revisadas, ejecutadas y validadas en un entorno local.
 
 ---
 

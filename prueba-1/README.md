@@ -67,7 +67,7 @@ Se realizó una estimación mensual mediante AWS Pricing Calculator, contempland
 ## Uso de IA
 
 - **Herramienta:** ChatGPT / Codex.
-- **Prompts:** análisis de alternativas de costos, generación de templates para diagrama y revisión/armado de documental. 
+- **Prompts:** análisis de alternativas de costos, generación de plantillas para el diagrama, elaboración y revisión de documentación.
 - **Conceptos:** arquitectura distribuida, seguridad, escalabilidad y resiliencia.
 - **MCP:** no se utilizaron MCP externos.
 

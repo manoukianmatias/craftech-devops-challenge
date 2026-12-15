@@ -14,7 +14,7 @@ Las soluciones fueron desarrolladas considerando tanto los requisitos de cada co
 | ----------------------- | -------------------------------------------------- | ------------------------------ |
 | [Prueba 1](./prueba-1/) | AWS Network Architecture + Cost Analysis           | 🟢 Completada                  |
 | [Prueba 2](./prueba-2/) | Deployment Django + React.js — Docker & Kubernetes | 🟢 Completada                  |
-| [Prueba 3](./prueba-3/) | CI/CD — GitHub Actions & Docker Compose            | 🟢
+| [Prueba 3](./prueba-3/) | CI/CD — GitHub Actions & Docker Compose            | 🟢 Completada                  |
 
 Cada directorio contiene sus respectivos entregables, documentación, justificaciones y desafíos adicionales.
 
@@ -56,10 +56,6 @@ Las recomendaciones de la IA fueron utilizadas como punto de partida, sujetas a 
 
 ### 💬 Síntesis de los prompts utilizados
 
-Los prompts fueron principalmente iterativos y orientados a resolver problemas concretos de cada prueba.
-
-### 💬 Síntesis de los prompts utilizados
-
 Las consultas realizadas a ChatGPT estuvieron orientadas principalmente a contrastar alternativas técnicas, resolver dudas puntuales, asistir en la elaboración de configuraciones y mejorar la documentación.
 
 A continuación, se presenta una síntesis de las principales consultas realizadas durante cada prueba.
@@ -74,7 +70,7 @@ A continuación, se presenta una síntesis de las principales consultas realizad
 
 | Consulta | Objetivo |
 |---|---|
-| Revisar la compatibilidad de imágenes base y configuraciones de Docker. | Validar las decisiones de containerización. |
+| Revisar la compatibilidad de imágenes base y configuraciones de Docker. | Validar las decisiones de contenerización. |
 | Asistir en la elaboración de manifests y automatización del deployment en Kind. | Facilitar la replicación del entorno. |
 | Analizar errores detectados durante las pruebas de despliegue. | Resolver inconvenientes técnicos puntuales. |
 
@@ -101,7 +97,7 @@ No se utilizaron integraciones MCP para operar directamente sobre infraestructur
 | Seguridad             | IAM, mínimo privilegio, gestión de secretos y autenticación mediante OIDC.                                   |
 | Sistemas distribuidos | Desacoplamiento, procesamiento asíncrono, SQS, Dead Letter Queues y resiliencia.                             |
 | FinOps                | Dimensionamiento, estimación de costos, optimización y análisis de trade-offs.                               |
-| Docker                | Containerización, imágenes base, multi-stage builds, networking, persistencia y healthchecks.                |
+| Docker                | Contenerización, imágenes base, multi-stage builds, networking, persistencia y healthchecks.                 |
 | Kubernetes            | Deployments, Services, Ingress, ConfigMaps, Secrets, PVC y readiness probes.                                 |
 | CI/CD                 | Workflows, triggers, runners, versionado de artefactos y validación automatizada.                            |
 | Release Management    | Build Once, Deploy Many, promoción de imágenes, separación de ambientes y rollback.                          |
