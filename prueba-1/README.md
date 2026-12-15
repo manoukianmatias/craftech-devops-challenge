@@ -44,6 +44,8 @@ La infraestructura se distribuye en dos Availability Zones y utiliza servicios a
 - **SQS y workers:** desacoplar servicios y mejorar la resiliencia.
 - **VPC Endpoint:** acceder a DynamoDB sin utilizar NAT Gateway.
 - **Auto Scaling:** adaptar los recursos a la demanda.
+- **CloudFront** almacenaría en caché los archivos estáticos del frontend. Para las solicitudes a `/api/*`, se deshabilitaría la caché, se permitirían los métodos HTTP necesarios y se reenviarían al origen los encabezados de autenticación, como `Authorization`.
+- **SQS** supongo que las operaciones con los dos microservicios externos admiten procesamiento asíncrono. Si el backend necesita una respuesta inmediata para alguna operación, se evaluaría una llamada síncrona con tiempos de espera definidos, reintentos limitados para operaciones idempotentes y un *circuit breaker*.
 
 ## Desafío adicional — Cost Optimization
 
